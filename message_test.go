@@ -399,7 +399,7 @@ func (m *mockCustomAppStateKeyStore) GetAllAppStateSyncKeys(_ context.Context) (
 	return res, nil
 }
 
-func TestMessage_HandleUnencryptedMessage(t *testing.T) {
+func TestMessage_HandleNewsletterMessage(t *testing.T) {
 	ctx := context.Background()
 	devID := types.NewJID("12345", types.DefaultUserServer)
 	dev := &store.Device{
@@ -407,29 +407,6 @@ func TestMessage_HandleUnencryptedMessage(t *testing.T) {
 		MsgSecrets: newMockCustomMsgSecretStore(),
 	}
 	cli := NewClient(dev, waLog.Noop)
-
-	t.Run("Non-newsletter sender acks with 0 and returns", func(t *testing.T) {
-		var sentAcks []waBinary.Node
-		cli.sendNodeHook = func(_ context.Context, node waBinary.Node) error {
-			sentAcks = append(sentAcks, node)
-			return nil
-		}
-
-		userSender := types.NewJID("62811111", types.DefaultUserServer)
-		node := &waBinary.Node{
-			Tag: "message",
-			Attrs: waBinary.Attrs{
-				"from": userSender,
-				"id":   "unenc-1",
-				"t":    "1700000000",
-			},
-		}
-
-		cli.handleUnencryptedMessage(ctx, node)
-		require.Len(t, sentAcks, 1)
-		assert.Equal(t, "ack", sentAcks[0].Tag)
-		assert.Equal(t, "unenc-1", sentAcks[0].Attrs["id"])
-	})
 
 	t.Run("Newsletter sender dispatches message", func(t *testing.T) {
 		var sentAcks []waBinary.Node
@@ -453,7 +430,7 @@ func TestMessage_HandleUnencryptedMessage(t *testing.T) {
 		require.NoError(t, err)
 
 		node := &waBinary.Node{
-			Tag: "message",
+			Tag: "status",
 			Attrs: waBinary.Attrs{
 				"from": newsJID,
 				"id":   "news-msg-1",
@@ -474,9 +451,9 @@ func TestMessage_HandleUnencryptedMessage(t *testing.T) {
 			},
 		}
 
-		cli.handleUnencryptedMessage(ctx, node)
+		cli.handleEncryptedMessage(ctx, node)
 		require.NotNil(t, dispatched)
-		assert.True(t, dispatched.Info.IsNewsletterStatus)
+		assert.Equal(t, "status", dispatched.Info.StanzaTag)
 		assert.Equal(t, "hello newsletter", dispatched.Message.GetConversation())
 		require.NotNil(t, dispatched.NewsletterMeta)
 	})

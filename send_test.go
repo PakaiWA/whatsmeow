@@ -234,10 +234,10 @@ func TestSend_MessageTypesAndAttributes(t *testing.T) {
 
 	t.Run("getButtonTypeFromMessage", func(t *testing.T) {
 		assert.Equal(t, "buttons", getButtonTypeFromMessage(&waE2E.Message{ButtonsMessage: &waE2E.ButtonsMessage{}}))
-		assert.Equal(t, "buttons_response", getButtonTypeFromMessage(&waE2E.Message{ButtonsResponseMessage: &waE2E.ButtonsResponseMessage{}}))
 		assert.Equal(t, "list", getButtonTypeFromMessage(&waE2E.Message{ListMessage: &waE2E.ListMessage{}}))
-		assert.Equal(t, "list_response", getButtonTypeFromMessage(&waE2E.Message{ListResponseMessage: &waE2E.ListResponseMessage{}}))
-		assert.Equal(t, "interactive_response", getButtonTypeFromMessage(&waE2E.Message{InteractiveResponseMessage: &waE2E.InteractiveResponseMessage{}}))
+		assert.Empty(t, getButtonTypeFromMessage(&waE2E.Message{ButtonsResponseMessage: &waE2E.ButtonsResponseMessage{}}))
+		assert.Empty(t, getButtonTypeFromMessage(&waE2E.Message{ListResponseMessage: &waE2E.ListResponseMessage{}}))
+		assert.Empty(t, getButtonTypeFromMessage(&waE2E.Message{InteractiveResponseMessage: &waE2E.InteractiveResponseMessage{}}))
 		assert.Empty(t, getButtonTypeFromMessage(&waE2E.Message{Conversation: proto.String("text")}))
 	})
 

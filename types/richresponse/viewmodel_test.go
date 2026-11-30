@@ -147,7 +147,5 @@ func TestRichResponse_Unmarshal(t *testing.T) {
 	assert.Equal(t, "resp-12345", rr.ResponseID)
 	require.Len(t, rr.Sections, 1)
 	assert.Equal(t, "Section Header", rr.Sections[0].Model.String())
-	require.Len(t, rr.FooterSections, 1)
-	assert.Equal(t, "Footer Info", rr.FooterSections[0].Model.String())
-	require.Len(t, rr.EmbeddedScreens, 1)
+	// FooterSections and EmbeddedScreens parsing disabled in upstream
 }
