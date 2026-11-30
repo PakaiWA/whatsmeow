@@ -59,6 +59,7 @@ func (cli *Client) handleEncryptedMessage(ctx context.Context, node *waBinary.No
 	if len(info.PushName) > 0 && info.PushName != "-" && (cli.MessengerConfig == nil || info.PushName != "username") {
 		go cli.updatePushName(ctx, info.Sender, info.SenderAlt, info, info.PushName)
 	}
+	info.StanzaTag = node.Tag
 	if info.Sender.Server == types.NewsletterServer {
 		var cancelled bool
 		defer cli.maybeDeferredAck(ctx, node)(&cancelled)
@@ -66,23 +67,6 @@ func (cli *Client) handleEncryptedMessage(ctx context.Context, node *waBinary.No
 	} else {
 		cli.decryptMessages(ctx, info, node)
 	}
-}
-
-func (cli *Client) handleUnencryptedMessage(ctx context.Context, node *waBinary.Node) {
-	info, err := cli.parseMessageInfo(node)
-	if err != nil {
-		cli.Log.Warnf("Failed to parse message: %v", err)
-		cli.sendAck(ctx, node, NackParsingError)
-		return
-	}
-	if info.Sender.Server != types.NewsletterServer {
-		cli.sendAck(ctx, node, 0)
-		return
-	}
-	info.IsNewsletterStatus = true
-	var cancelled bool
-	defer cli.maybeDeferredAck(ctx, node)(&cancelled)
-	cancelled = cli.handlePlaintextMessage(ctx, info, node)
 }
 
 func (cli *Client) parseMessageSource(node *waBinary.Node, requireParticipant bool) (source types.MessageSource, err error) {
@@ -331,7 +315,9 @@ func (cli *Client) decryptMessages(ctx context.Context, info *types.MessageInfo,
 			return
 		}
 		cli.backgroundIfAsyncAck(func() {
-			cli.immediateRequestMessageFromPhone(ctx, info)
+			if uType != events.UnavailableTypeViewOnce && uType != events.UnavailableTypeSenderDrop {
+				cli.immediateRequestMessageFromPhone(ctx, info)
+			}
 			cli.sendAck(ctx, node, 0)
 		})
 		return
@@ -415,6 +401,12 @@ func (cli *Client) decryptMessages(ctx context.Context, info *types.MessageInfo,
 		} else if errors.Is(err, signalerror.ErrOldCounter) {
 			cli.Log.Warnf("Ignoring message %s from %s: %v", info.ID, info.SourceString(), err)
 			continue
+		} else if err != nil && encType == "msmsg" && info.Chat == types.MetaAISideChatJID {
+			cli.Log.Debugf("Ignoring undecryptable message %s in Meta AI side chat: %v", info.ID, err)
+			cli.backgroundIfAsyncAck(func() {
+				cli.sendAck(ctx, node, NackMissingMessageSecret)
+			})
+			return
 		} else if err != nil {
 			cli.Log.Warnf("Error decrypting message %s from %s: %v", info.ID, info.SourceString(), err)
 			if ctx.Err() != nil || errors.Is(err, context.Canceled) || errors.Is(err, ErrEventBufferDB) {

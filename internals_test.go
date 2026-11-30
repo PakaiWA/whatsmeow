@@ -130,7 +130,6 @@ func TestDangerousInternals_Delegates(t *testing.T) {
 		intCli.HandleMediaRetryNotification(ctx, &waBinary.Node{Tag: "receipt", Attrs: waBinary.Attrs{}})
 	})
 	runSafe(func() { intCli.HandleEncryptedMessage(ctx, &waBinary.Node{Tag: "receipt", Attrs: waBinary.Attrs{}}) })
-	runSafe(func() { intCli.HandleUnencryptedMessage(ctx, &waBinary.Node{Tag: "receipt", Attrs: waBinary.Attrs{}}) })
 	runSafe(func() { intCli.ParseMessageSource(&waBinary.Node{Tag: "receipt", Attrs: waBinary.Attrs{}}, false) })
 	runSafe(func() { intCli.ParseMsgBotInfo(waBinary.Node{}) })
 	runSafe(func() { intCli.ParseMsgMetaInfo(waBinary.Node{}) })
