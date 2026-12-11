@@ -1,6 +1,6 @@
 syntax = "proto2";
 package WAWebProtobufsGroupMembershipForm;
-option go_package = "go.mau.fi/whatsmeow/proto/waGroupMembershipForm";
+option go_package = "github.com/PakaiWA/whatsmeow/proto/waGroupMembershipForm";
 
 message GroupMembershipForm {
 	repeated GroupMembershipFormQuestion questions = 1;

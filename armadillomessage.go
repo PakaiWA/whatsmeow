@@ -12,14 +12,14 @@ import (
 
 	"google.golang.org/protobuf/proto"
 
-	armadillo "go.mau.fi/whatsmeow/proto"
-	"go.mau.fi/whatsmeow/proto/armadilloutil"
-	"go.mau.fi/whatsmeow/proto/instamadilloTransportPayload"
-	"go.mau.fi/whatsmeow/proto/waCommon"
-	"go.mau.fi/whatsmeow/proto/waMsgApplication"
-	"go.mau.fi/whatsmeow/proto/waMsgTransport"
-	"go.mau.fi/whatsmeow/types"
-	"go.mau.fi/whatsmeow/types/events"
+	armadillo "github.com/PakaiWA/whatsmeow/proto"
+	"github.com/PakaiWA/whatsmeow/proto/armadilloutil"
+	"github.com/PakaiWA/whatsmeow/proto/instamadilloTransportPayload"
+	"github.com/PakaiWA/whatsmeow/proto/waCommon"
+	"github.com/PakaiWA/whatsmeow/proto/waMsgApplication"
+	"github.com/PakaiWA/whatsmeow/proto/waMsgTransport"
+	"github.com/PakaiWA/whatsmeow/types"
+	"github.com/PakaiWA/whatsmeow/types/events"
 )
 
 func (cli *Client) handleDecryptedArmadillo(ctx context.Context, info *types.MessageInfo, decrypted []byte, retryCount int) (handlerFailed, protobufFailed bool) {
@@ -71,7 +71,9 @@ func decodeFBArmadillo(transport *waMsgTransport.MessageTransport) (dec events.F
 	if err != nil {
 		return dec, fmt.Errorf("failed to unmarshal application: %w", err)
 	}
-	return DecodeFBApplication(application)
+	dec, err = DecodeFBApplication(application)
+	dec.Transport = transport
+	return dec, err
 }
 
 func DecodeFBApplication(application *waMsgApplication.MessageApplication) (dec events.FBMessage, err error) {
@@ -124,6 +126,7 @@ func decodeIGArmadillo(transport *waMsgTransport.MessageTransport) (dec events.F
 		return dec, fmt.Errorf("failed to unmarshal IG transport: %w", err)
 	}
 	dec.IGTransport = innerTransport
+	dec.Transport = transport
 	switch typedContent := innerTransport.GetTransportPayload().(type) {
 	case *instamadilloTransportPayload.TransportPayload_Add:
 		dec.Message = typedContent.Add

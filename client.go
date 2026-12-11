@@ -30,17 +30,17 @@ import (
 	"golang.org/x/net/proxy"
 	"golang.org/x/sync/semaphore"
 
-	"go.mau.fi/whatsmeow/appstate"
-	waBinary "go.mau.fi/whatsmeow/binary"
-	"go.mau.fi/whatsmeow/proto/waE2E"
-	"go.mau.fi/whatsmeow/proto/waWa6"
-	"go.mau.fi/whatsmeow/proto/waWeb"
-	"go.mau.fi/whatsmeow/socket"
-	"go.mau.fi/whatsmeow/store"
-	"go.mau.fi/whatsmeow/types"
-	"go.mau.fi/whatsmeow/types/events"
-	"go.mau.fi/whatsmeow/util/keys"
-	waLog "go.mau.fi/whatsmeow/util/log"
+	"github.com/PakaiWA/whatsmeow/appstate"
+	waBinary "github.com/PakaiWA/whatsmeow/binary"
+	"github.com/PakaiWA/whatsmeow/proto/waE2E"
+	"github.com/PakaiWA/whatsmeow/proto/waWa6"
+	"github.com/PakaiWA/whatsmeow/proto/waWeb"
+	"github.com/PakaiWA/whatsmeow/socket"
+	"github.com/PakaiWA/whatsmeow/store"
+	"github.com/PakaiWA/whatsmeow/types"
+	"github.com/PakaiWA/whatsmeow/types/events"
+	"github.com/PakaiWA/whatsmeow/util/keys"
+	waLog "github.com/PakaiWA/whatsmeow/util/log"
 )
 
 // EventHandler is a function that can handle events from WhatsApp.
@@ -167,6 +167,9 @@ type Client struct {
 	// PreRetryCallback is called before a retry receipt is accepted.
 	// If it returns false, the accepting will be cancelled and the retry receipt will be ignored.
 	PreRetryCallback func(receipt *events.Receipt, id types.MessageID, retryCount int, msg *waE2E.Message) bool
+
+	sendIQHook   func(ctx context.Context, query infoQuery) (*waBinary.Node, error)
+	sendNodeHook func(ctx context.Context, node waBinary.Node) error
 	// Should whatsmeow store recently sent messages in the database so that retry receipts can be accepted
 	// even if the process is restarted? If false, only the in-memory cache and GetMessageForRetry will be used.
 	UseRetryMessageStore bool
@@ -528,6 +531,9 @@ func (cli *Client) WaitForConnection(timeout time.Duration) bool {
 // Connect connects the client to the WhatsApp web websocket. After connection, it will either
 // authenticate if there's data in the device store, or emit a QREvent to set up a new link.
 func (cli *Client) Connect() error {
+	if cli == nil {
+		return ErrClientIsNil
+	}
 	return cli.ConnectContext(cli.BackgroundEventCtx)
 }
 
@@ -779,6 +785,10 @@ func (cli *Client) Logout(ctx context.Context) error {
 		}},
 	}
 	if cli.MessengerConfig != nil {
+		var identityPub []byte
+		if cli.Store != nil && cli.Store.IdentityKey != nil {
+			identityPub = cli.Store.IdentityKey.Pub[:]
+		}
 		query = infoQuery{
 			Namespace: "fbid:devices",
 			Type:      "set",
@@ -788,7 +798,7 @@ func (cli *Client) Logout(ctx context.Context) error {
 				Attrs: waBinary.Attrs{"id": int(ownID.Device)},
 				Content: []waBinary.Node{{
 					Tag:     "identity",
-					Content: cli.Store.IdentityKey.Pub[:],
+					Content: identityPub,
 				}},
 			}},
 		}
@@ -1026,6 +1036,9 @@ func (cli *Client) sendNodeAndGetData(ctx context.Context, node waBinary.Node) (
 }
 
 func (cli *Client) sendNode(ctx context.Context, node waBinary.Node) error {
+	if cli.sendNodeHook != nil {
+		return cli.sendNodeHook(ctx, node)
+	}
 	_, err := cli.sendNodeAndGetData(ctx, node)
 	return err
 }

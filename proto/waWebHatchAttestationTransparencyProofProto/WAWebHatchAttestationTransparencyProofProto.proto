@@ -1,6 +1,6 @@
 syntax = "proto2";
 package WAWebHatchAttestationTransparencyProofProto;
-option go_package = "go.mau.fi/whatsmeow/proto/waWebHatchAttestationTransparencyProofProto";
+option go_package = "github.com/PakaiWA/whatsmeow/proto/waWebHatchAttestationTransparencyProofProto";
 
 message Epoch {
 	required uint64 inner = 1;
