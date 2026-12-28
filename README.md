@@ -124,10 +124,10 @@ func main() {
 ## Documentation & Architecture
 
 Comprehensive architectural guides and codebase maps are available in the repository:
-* [`ARCHITECTURE.md`](ARCHITECTURE.md) — Technical architecture, message ingress/egress data flow, concurrency patterns, and telemetry.
-* [`CODEBASE_MAP.md`](CODEBASE_MAP.md) — Sub-package navigation map, dependencies, and component responsibilities.
-* [`PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md) — PakaiWA system boundaries, domain models, and engineering conventions.
-* [`DECISIONS.md`](DECISIONS.md) — Architecture Decision Records (ADRs).
+* [`ARCHITECTURE.md`](.context/ARCHITECTURE.md) — Technical architecture, message ingress/egress data flow, concurrency patterns, and telemetry.
+* [`CODEBASE_MAP.md`](.context/CODEBASE_MAP.md) — Sub-package navigation map, dependencies, and component responsibilities.
+* [`PROJECT_CONTEXT.md`](.context/PROJECT_CONTEXT.md) — PakaiWA system boundaries, domain models, and engineering conventions.
+* [`DECISIONS.md`](.context/DECISIONS.md) — Architecture Decision Records (ADRs).
 * [`SECURITY.md`](SECURITY.md) — Security policy and vulnerability disclosure procedures.
 
 Complete API reference documentation is hosted on [pkg.go.dev](https://pkg.go.dev/github.com/PakaiWA/whatsmeow).
@@ -142,11 +142,11 @@ Complete API reference documentation is hosted on [pkg.go.dev](https://pkg.go.de
 
 ## Discussion
 
-Matrix room: [#whatsmeow:maunium.net](https://matrix.to/#/#whatsmeow:maunium.net)
+This repository is an independent fork and is not affiliated with or endorsed by the upstream `tulir/whatsmeow` maintainers or WhatsApp.
 
-For questions about the WhatsApp protocol (like how to send a specific type of
-message), you can also use the [WhatsApp protocol Q&A] section on GitHub
-discussions.
+For general questions about the upstream library or the WhatsApp protocol, you can visit the upstream community channels:
+* Matrix room (upstream): [#whatsmeow:maunium.net](https://matrix.to/#/#whatsmeow:maunium.net)
+* GitHub Discussions (upstream): [WhatsApp protocol Q&A]
 
 [WhatsApp protocol Q&A]: https://github.com/tulir/whatsmeow/discussions/categories/whatsapp-protocol-q-a
 
